@@ -268,7 +268,7 @@ else{
     $('#lg').classList.toggle('hide',!!u);$('#lo').classList.toggle('hide',!u);$('#app').classList.toggle('hide',!u);
     if(!u)return;
     setSync('… مزامنة');
-    [['people','p'],['att','a']].forEach(([col,key])=>unsub.push(onSnapshot(collection(fdb,col),snap=>{
+    [['people','p'],['att','a']].forEach(([col,key])=>unsub.push(onSnapshot(collection(fdb,col),{includeMetadataChanges:true},snap=>{
       snap.docChanges().forEach(ch=>{const r=ch.doc.data(),id=r.id||r.k,l=S[key][id];if(!l||(r.u>l.u&&!l.d))S[key][id]={...r}});
       migrate();save();
       setSync(navigator.onLine&&!snap.metadata.fromCache?'● متزامن':'○ بدون إنترنت — سيتم الرفع لاحقًا');

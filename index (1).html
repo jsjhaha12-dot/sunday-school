@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>نظام مدارس الأحد</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#7a4e2d"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" crossorigin="anonymous"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f4ef;--card:#fff;--tx:#1f2a37;--mu:#6b7280;--ac:#7a4e2d;--ok:#1f8a4c;--no:#c0392b;--bd:#e3ded3}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#17191c;--card:#22262b;--tx:#eceef1;--mu:#9aa3ad;--ac:#d9a066;--ok:#4cc27f;--no:#ef6b5b;--bd:#343a41}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#17191c;--card:#22262b;--tx:#eceef1;--mu:#9aa3ad;--ac:#d9a066;--ok:#4cc27f;--no:#ef6b5b;--bd:#343a41}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Tahoma,"Segoe UI",Arial,sans-serif;font-size:15px;padding:12px;max-width:900px;margin-inline:auto}
+h1{font-size:20px;margin:4px 0 10px;color:var(--ac)}
+nav{display:flex;gap:6px;margin-bottom:12px}
+nav button{flex:1}
+button,select,input{font:inherit;padding:9px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+button{cursor:pointer}
+button.on,button.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.row>*{flex:1;min-width:110px}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kpi div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:24px}
+.kpi span{color:var(--mu);font-size:12px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}
+.ok{color:var(--ok)}.no{color:var(--no)}.mu{color:var(--mu);font-size:13px}
+video{width:100%;max-height:50vh;background:#000;border-radius:12px}
+#res{padding:14px;border-radius:12px;text-align:center;font-size:18px;margin-top:8px;display:none}
+#res.g{display:block;background:var(--ok);color:#fff}#res.r{display:block;background:var(--no);color:#fff}#res.y{display:block;background:#d49a1a;color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pc{border:1px dashed var(--bd);border-radius:10px;padding:8px;text-align:center;font-size:13px}
+.pc img{width:110px;height:110px;background:#fff;padding:4px;border-radius:6px}
+.hide{display:none}
+@media print{nav,.noprint,h1,#sync{display:none!important}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<h1>⛪ نظام مدارس الأحد <span id="sync" class="mu"></span> <button id="lo" class="hide noprint" style="font-size:12px;padding:4px 8px">خروج</button></h1>
+<div id="lg" class="card hide"><b>تسجيل دخول الخادم</b><div class="row"><input id="le" type="email" dir="ltr" placeholder="الإيميل"><input id="lp" type="password" dir="ltr" placeholder="كلمة السر"><button class="pri" id="lb">دخول</button></div><div id="lm" class="no"></div></div>
+<div id="app">
+<nav>
+<button data-t="dash" class="on">الحضور</button><button data-t="scan">مسح</button><button data-t="ppl">الأشخاص</button><button data-t="rep">التقارير</button>
+</nav>
+
+<section id="dash">
+<div class="row"><button id="wp">‹ الأسبوع السابق</button><input type="date" id="dd"><button id="wn">الأسبوع التالي ›</button><select id="ds"></select></div>
+<div class="card" id="wk" style="text-align:center"></div>
+<div class="kpi"><div><b id="k1">0</b><span>المسجلين</span></div><div><b id="k2" class="ok">0</b><span>حضور القداس</span></div><div><b id="k3" class="ok">0</b><span id="s3">حضور الاجتماع / مدارس الأحد</span></div><div><b id="k4">0%</b><span>النسبة الإجمالية</span></div></div>
+<div class="card tw" style="margin-top:12px"><table id="dt"></table></div>
+</section>
+
+<section id="scan" class="hide">
+<div class="card">
+<div class="row"><select id="stp"><option value="l">قداس</option><option value="m">اجتماع / مدارس الأحد</option></select></div>
+<video id="v" playsinline muted></video><canvas id="cv" class="hide"></canvas>
+<div class="row" style="margin-top:8px"><button class="pri" id="cam">تشغيل الكاميرا</button><input id="man" placeholder="أو اكتب رقم الكود يدويًا"><button id="mb">تسجيل</button></div>
+<div id="res"></div>
+<p class="mu" id="last"></p>
+</div>
+</section>
+
+<section id="ppl" class="hide">
+<div class="card noprint"><b>إضافة شخص</b>
+<div class="row"><input id="pn" placeholder="الاسم بالكامل"><label class="mu" style="min-width:140px">تاريخ الميلاد<input type="date" id="pb"></label><select id="ps"></select><input id="pph" placeholder="رقم ولي الأمر (اختياري)"><button class="pri" id="pa">إضافة</button></div>
+<div class="row"><textarea id="imp" rows="3" style="flex:2;min-width:200px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px" placeholder="استيراد: سطر لكل شخص بصيغة: الاسم,المرحلة,تاريخ الميلاد YYYY-MM-DD (اختياري) — من Excel انسخ الأعمدة والصق"></textarea><button id="ib">استيراد</button></div>
+<div class="row"><input id="q" placeholder="بحث بالاسم"><select id="pf"></select><button id="ex1">تصدير الأسماء</button><button id="ex2">تصدير الحضور</button><button id="pr">طباعة الكروت</button></div>
+<p class="mu">لطباعة الكروت: اختر المرحلة ثم اضغط «طباعة الكروت».</p></div>
+<div class="cards" id="pl"></div>
+</section>
+
+<section id="rep" class="hide">
+<div class="row"><input type="month" id="rm"><select id="rs"></select></div>
+<div class="card tw"><table id="rt"></table></div>
+</section>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+/* ===== الصق هنا إعدادات Firebase (firebaseConfig) ===== */
+const FB={apiKey:"PASTE_HERE",authDomain:"PASTE_HERE",projectId:"PASTE_HERE",appId:"PASTE_HERE"};
+/* ======================================================= */
+const STG=['حضانة','أولى ابتدائي','ثانية ابتدائي','ثالثة ابتدائي','رابعة ابتدائي','خامسة ابتدائي','سادسة ابتدائي','إعدادي','ثانوي','جامعة','خريجين','شباب','اجتماع سيدات'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={p:{},a:{}};
+try{S=JSON.parse(localStorage.getItem('ss')||'')||S}catch(e){}
+const save=()=>{try{localStorage.setItem('ss',JSON.stringify(S))}catch(e){}};
+const today=()=>new Date().toLocaleDateString('en-CA');
+const people=()=>Object.values(S.p).filter(p=>!p.del);
+const KIDS=STG.slice(0,7),mName=s=>KIDS.includes(s)?'مدارس الأحد':'اجتماع';
+const addD=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toLocaleDateString('en-CA')};
+const wkOf=d=>addD(d,-((new Date(d+'T12:00:00').getDay()+1)%7));
+const here=(w,t,id)=>{const a=S.a[w+'_'+t+'_'+id];return a&&!a.del};
+const opts=(all)=>(all?'<option value="">كل المراحل</option>':'')+STG.map(s=>`<option>${esc(s)}</option>`).join('');
+['ds','ps','pf','rs'].forEach(i=>$('#'+i).innerHTML=opts(i!=='ps'));
+$('#dd').value=today();$('#rm').value=today().slice(0,7);
+
+/* التنقل */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  ['dash','scan','ppl','rep'].forEach(t=>$('#'+t).classList.toggle('hide',t!==b.dataset.t));
+  if(b.dataset.t!=='scan')stopCam();render();
+});
+
+/* الحضور */
+function mark(id,t,w,on){
+  const k=w+'_'+t+'_'+id,n=new Date();
+  S.a[k]={k,pid:id,type:t,week:w,date:today(),t:n.toTimeString().slice(0,5),del:on?0:1,u:Date.now(),d:1};
+  save();render();push();
+}
+function renderDash(){
+  const w=wkOf($('#dd').value||today()),st=$('#ds').value;
+  $('#wk').innerHTML='<b>الأسبوع: من '+w+' إلى '+addD(w,6)+'</b>';
+  const L=people().filter(p=>!st||p.stage===st);
+  const pl=L.filter(p=>here(w,'l',p.id)).length,pm=L.filter(p=>here(w,'m',p.id)).length;
+  const pc=x=>L.length?Math.round(x/L.length*100):0;
+  $('#k1').textContent=L.length;
+  $('#k2').textContent=pl+' ('+pc(pl)+'%)';
+  $('#k3').textContent=pm+' ('+pc(pm)+'%)';
+  $('#k4').textContent=pc((pl+pm)/2)+'%';
+  const mn=st?mName(st):'اجتماع / مدارس الأحد';
+  $('#s3').textContent='حضور '+mn;
+  const cell=(p,t)=>{const a=S.a[w+'_'+t+'_'+p.id],h=a&&!a.del;return `<td><button data-id="${esc(p.id)}" data-t="${t}" class="${h?'ok':'no'}">${h?'✔ '+esc(a.date.slice(5)):'✘ غائب'}</button></td>`};
+  $('#dt').innerHTML='<tr><th>#</th><th>الاسم</th><th>المرحلة</th><th>القداس</th><th>'+esc(mn)+'</th></tr>'+
+   L.map((p,i)=>`<tr><td>${i+1}</td><td>${esc(p.name)}${p.bd?'<div class="mu" style="font-size:11px">'+esc(p.bd)+'</div>':''}</td><td>${esc(p.stage)}</td>${cell(p,'l')}${cell(p,'m')}</tr>`).join('')||'<tr><td class="mu">لا يوجد أشخاص</td></tr>';
+  $('#dt').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const on=!here(w,b.dataset.t,b.dataset.id);
+    if(!on&&b.dataset.c!=='1'){
+      b.dataset.c='1';b.textContent='تأكيد الإلغاء؟';b.className='pri';
+      setTimeout(()=>{if(b.isConnected&&b.dataset.c==='1')renderDash()},3000);
+      return;
+    }
+    mark(b.dataset.id,b.dataset.t,w,on);
+  });
+}
+$('#dd').onchange=$('#ds').onchange=renderDash;
+$('#wp').onclick=()=>{$('#dd').value=addD(wkOf($('#dd').value||today()),-7);renderDash()};
+$('#wn').onclick=()=>{$('#dd').value=addD(wkOf($('#dd').value||today()),7);renderDash()};
+
+/* المسح */
+let stream=null,lastC='',lastT=0;
+function say(c,m){const r=$('#res');r.className=c;r.textContent=m}
+function handle(code){
+  const p=S.p[code.trim()],t=$('#stp').value,w=wkOf(today());
+  if(!p||p.del)return say('r','كود غير معروف');
+  const tn=t==='l'?'القداس':mName(p.stage);
+  if(here(w,t,p.id))return say('y',p.name+' — تم تسجيل حضوره بالفعل ('+tn+')');
+  mark(p.id,t,w,true);
+  say('g','✔ '+p.name+' — '+p.stage+' ('+tn+')');
+  $('#last').textContent='آخر تسجيل: '+p.name+' '+new Date().toTimeString().slice(0,5);
+  try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
+}
+async function startCam(){
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const v=$('#v');v.srcObject=stream;await v.play();loop();
+  }catch(e){say('y','تعذر تشغيل الكاميرا. استخدم الإدخال اليدوي أو افتح الصفحة في المتصفح مباشرة.')}
+}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function loop(){
+  if(!stream)return;
+  const v=$('#v'),c=$('#cv');
+  if(v.readyState===4&&window.jsQR){
+    c.width=v.videoWidth;c.height=v.videoHeight;
+    const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0);
+    const r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);
+    if(r&&r.data&&(r.data!==lastC||Date.now()-lastT>3000)){lastC=r.data;lastT=Date.now();handle(r.data)}
+  }
+  requestAnimationFrame(loop);
+}
+$('#cam').onclick=startCam;
+$('#mb').onclick=()=>{if($('#man').value.trim()){handle($('#man').value);$('#man').value=''}};
+
+/* الأشخاص */
+const nid=()=>'SS'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function addP(name,stage,phone,bd){
+  name=name.trim();if(!name)return;
+  const id=nid();S.p[id]={id,name,stage:STG.includes(stage)?stage:STG[0],phone:phone||'',bd:bd||'',reg:today(),u:Date.now(),d:1};
+}
+$('#pa').onclick=()=>{addP($('#pn').value,$('#ps').value,$('#pph').value,$('#pb').value);$('#pn').value=$('#pph').value=$('#pb').value='';save();render();push()};
+$('#ib').onclick=()=>{
+  $('#imp').value.split('\n').forEach(l=>{const [n,s,b]=l.split(/[,\t;]/);if(n)addP(n,(s||'').trim(),'',(b||'').trim())});
+  $('#imp').value='';save();render();push();
+};
+const qr=id=>{const q=qrcode(0,'M');q.addData(id);q.make();return q.createDataURL(4,0)};
+function renderP(){
+  const t=$('#q').value.trim(),f=$('#pf').value;
+  $('#pl').innerHTML=people().filter(p=>(!f||p.stage===f)&&(!t||p.name.includes(t))).map(p=>
+   `<div class="pc"><img alt="QR" src="${qr(p.id)}"><div><b>${esc(p.name)}</b></div><input type="date" data-bd="${esc(p.id)}" value="${esc(p.bd||'')}" title="تاريخ الميلاد" style="font-size:11px;padding:3px;width:120px"><div class="mu">${esc(p.stage)}</div><div class="mu">${esc(p.id)}</div><button class="noprint" data-del="${esc(p.id)}">حذف</button></div>`).join('')||'<p class="mu">لا يوجد أشخاص بعد</p>';
+  $('#pl').querySelectorAll('[data-bd]').forEach(i=>i.onchange=()=>{const p=S.p[i.dataset.bd];p.bd=i.value;p.u=Date.now();p.d=1;save();renderDash();push()});
+  $('#pl').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='تأكيد الحذف؟';return}
+    const p=S.p[b.dataset.del];p.del=1;p.u=Date.now();p.d=1;save();render();push();
+  });
+}
+$('#q').oninput=$('#pf').onchange=renderP;
+
+/* التقارير */
+function renderRep(){
+  const m=$('#rm').value,st=$('#rs').value;
+  const L=people().filter(p=>!st||p.stage===st);
+  const W={};
+  Object.values(S.a).forEach(a=>{if(!a.del&&a.week&&a.type&&a.week.startsWith(m)){const p=S.p[a.pid];if(p){const o=W[p.stage]=W[p.stage]||{l:new Set(),m:new Set()};o[a.type]&&o[a.type].add(a.week)}}});
+  const rows=L.map(p=>{
+    const o=W[p.stage]||{l:new Set(),m:new Set()};
+    const sl=o.l.size,sm=o.m.size;
+    const al=[...o.l].filter(w=>here(w,'l',p.id)).length,am=[...o.m].filter(w=>here(w,'m',p.id)).length;
+    return {p,sl,sm,al,am,r:(sl+sm)?Math.round((al+am)/(sl+sm)*100):0};
+  }).sort((a,b)=>a.p.stage.localeCompare(b.p.stage,'ar')||a.p.name.localeCompare(b.p.name,'ar'));
+  const by={};rows.forEach(x=>{(by[x.p.stage]=by[x.p.stage]||[]).push(x.r)});
+  const rank=Object.entries(by).map(([s,a])=>[s,Math.round(a.reduce((x,y)=>x+y,0)/a.length)]).sort((a,b)=>b[1]-a[1]);
+  $('#rt').innerHTML=(rank.length?`<tr><td colspan="5" class="mu">انتظام المراحل: ${rank.map(r=>esc(r[0])+' '+r[1]+'%').join(' · ')}</td></tr>`:'')+
+   '<tr><th>الاسم</th><th>المرحلة</th><th>القداس</th><th>الاجتماع / م. الأحد</th><th>الانتظام</th></tr>'+
+   rows.map(x=>`<tr><td>${esc(x.p.name)}</td><td>${esc(x.p.stage)}</td><td>${x.al} من ${x.sl}</td><td>${x.am} من ${x.sm}</td><td>${x.r}%</td></tr>`).join('');
+}
+$('#rm').onchange=$('#rs').onchange=renderRep;
+
+/* التصدير */
+function dl(name,rows){
+  const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+$('#pr').onclick=()=>window.print();
+$('#ex1').onclick=()=>dl('الأسماء.csv',[['الرقم','الاسم','المرحلة','الهاتف','تاريخ التسجيل','تاريخ الميلاد'],...people().map(p=>[p.id,p.name,p.stage,p.phone,p.reg,p.bd||''])]);
+$('#ex2').onclick=()=>dl('الحضور.csv',[['الأسبوع','التاريخ','الوقت','الاسم','المرحلة','النوع'],...Object.values(S.a).filter(a=>!a.del&&a.type&&S.p[a.pid]).sort((a,b)=>a.week<b.week?-1:1).map(a=>[a.week,a.date,a.t,S.p[a.pid].name,S.p[a.pid].stage,a.type==='l'?'قداس':mName(S.p[a.pid].stage)])]);
+
+/* المزامنة */
+function migrate(){
+  Object.values(S.a).forEach(a=>{
+    if(a.type||a.del)return;
+    const w=wkOf(a.date),k=w+'_m_'+a.pid;
+    S.a[k]={k,pid:a.pid,type:'m',week:w,date:a.date,t:a.t,del:0,u:Date.now(),d:1};
+    a.del=1;a.type='x';a.u=Date.now();a.d=1;
+  });save();
+}
+migrate();
+const setSync=t=>$('#sync').textContent=t;
+let fdb=null,auth=null,unsub=[];
+const ready=FB.apiKey&&FB.apiKey!=='PASTE_HERE';
+function push(){
+  if(!fdb||!auth.currentUser)return;
+  for(const [col,key] of [['people','p'],['att','a']])
+    for(const [id,o] of Object.entries(S[key]))if(o.d){
+      const {d,...c}=o;delete o.d;
+      setDoc(doc(fdb,col,id),c).catch(()=>{o.d=1;save()});
+    }
+  save();
+}
+if(!ready){setSync('● محلي فقط (لم تُضبط إعدادات Firebase)')}
+else{
+  $('#app').classList.add('hide');
+  const app=initializeApp(FB);
+  fdb=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+  auth=getAuth(app);
+  onAuthStateChanged(auth,u=>{
+    unsub.forEach(f=>f());unsub=[];
+    $('#lg').classList.toggle('hide',!!u);$('#lo').classList.toggle('hide',!u);$('#app').classList.toggle('hide',!u);
+    if(!u)return;
+    setSync('… مزامنة');
+    [['people','p'],['att','a']].forEach(([col,key])=>unsub.push(onSnapshot(collection(fdb,col),snap=>{
+      snap.docChanges().forEach(ch=>{const r=ch.doc.data(),id=r.id||r.k,l=S[key][id];if(!l||(r.u>l.u&&!l.d))S[key][id]={...r}});
+      migrate();save();
+      setSync(navigator.onLine&&!snap.metadata.fromCache?'● متزامن':'○ بدون إنترنت — سيتم الرفع لاحقًا');
+      render();push();
+    },()=>setSync('○ خطأ في المزامنة'))));
+  });
+  $('#lb').onclick=()=>signInWithEmailAndPassword(auth,$('#le').value.trim(),$('#lp').value).then(()=>$('#lm').textContent='').catch(()=>$('#lm').textContent='الإيميل أو كلمة السر غير صحيحة، أو لا يوجد اتصال بالإنترنت');
+  $('#lo').onclick=()=>signOut(auth);
+  addEventListener('offline',()=>setSync('○ بدون إنترنت'));
+  addEventListener('online',()=>{setSync('… مزامنة');push()});
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+function render(){renderDash();renderP();renderRep()}
+render();
+</script>
+</body>
+</html>
